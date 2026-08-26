@@ -217,4 +217,30 @@ describe("Links listing page", () => {
     const html = await res.text();
     expect(html).toMatch(/1\s*[–-]\s*1\s+of\s+30/);
   });
+
+  it("marks the active page with aria-current for assistive tech", async () => {
+    for (let i = 0; i < 9; i++) {
+      await LinkRepository.create(env.DB, {
+        url: `https://example${i}.com`,
+        slug: `s${i}`,
+      });
+    }
+    const res = await SELF.fetch(req("/_/admin/links?per_page=1&page=1"));
+    const html = await res.text();
+    expect(html).toMatch(/<a class="page-btn active" href="[^"]*" aria-current="page">1<\/a>/);
+    expect(html).not.toMatch(/<a class="page-btn" href="[^"]*" aria-current="page">/);
+  });
+
+  it("renders an ellipsis instead of a button for pages skipped by the compact window", async () => {
+    for (let i = 0; i < 9; i++) {
+      await LinkRepository.create(env.DB, {
+        url: `https://example${i}.com`,
+        slug: `s${i}`,
+      });
+    }
+    const res = await SELF.fetch(req("/_/admin/links?per_page=1&page=1"));
+    const html = await res.text();
+    expect(html).toContain('<span class="page-ellipsis" aria-hidden="true">…</span>');
+    expect(html).not.toMatch(/<a class="page-btn" href="[^"]*page=6[^"]*">6<\/a>/);
+  });
 });

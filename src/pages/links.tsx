@@ -19,6 +19,46 @@ function formatDate(ts: number, lang: string): string {
 
 export type LinksFilter = "active" | "disabled" | "all";
 
+export type PaginationItem = number | "ellipsis";
+
+export function paginationItems(
+  currentPage: number,
+  totalPages: number,
+): PaginationItem[] {
+  totalPages = Math.max(1, totalPages);
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
+
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  if (currentPage <= 4) {
+    return [1, 2, 3, 4, 5, "ellipsis", totalPages];
+  }
+
+  if (currentPage >= totalPages - 3) {
+    return [
+      1,
+      "ellipsis",
+      totalPages - 4,
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ];
+  }
+
+  return [
+    1,
+    "ellipsis",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "ellipsis",
+    totalPages,
+  ];
+}
+
 type Props = {
   links: LinkWithSlugs[];
   sort: string;
@@ -268,34 +308,6 @@ export const LinksPage: FC<Props> = ({
                   total: sorted.length,
                 })}
               </div>
-              <div class="pagination-pages">
-                <a
-                  class={`page-btn${currentPage <= 1 ? " disabled" : ""}`}
-                  href={currentPage > 1 ? pageUrl(currentPage - 1) : "#"}
-                >
-                  <span class="icon icon-sm">chevron_left</span>
-                </a>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (p) => (
-                    <a
-                      class={`page-btn${p === currentPage ? " active" : ""}`}
-                      href={pageUrl(p)}
-                    >
-                      {p}
-                    </a>
-                  ),
-                )}
-                <a
-                  class={`page-btn${currentPage >= totalPages ? " disabled" : ""}`}
-                  href={
-                    currentPage < totalPages
-                      ? pageUrl(currentPage + 1)
-                      : "#"
-                  }
-                >
-                  <span class="icon icon-sm">chevron_right</span>
-                </a>
-              </div>
               <div class="per-page">
                 <span class="per-page-label">{t("links.show")}</span>
                 <div class="form-select per-page-select">
@@ -312,6 +324,37 @@ export const LinksPage: FC<Props> = ({
                   </select>
                 </div>
                 <span class="per-page-label">{t("links.perPage")}</span>
+              </div>
+              <div class="pagination-pages">
+                <a
+                  class={`page-btn${currentPage <= 1 ? " disabled" : ""}`}
+                  href={currentPage > 1 ? pageUrl(currentPage - 1) : "#"}
+                >
+                  <span class="icon icon-sm">chevron_left</span>
+                </a>
+                {paginationItems(currentPage, totalPages).map((item) =>
+                  item === "ellipsis" ? (
+                    <span class="page-ellipsis" aria-hidden="true">…</span>
+                  ) : (
+                    <a
+                      class={`page-btn${item === currentPage ? " active" : ""}`}
+                      href={pageUrl(item)}
+                      aria-current={item === currentPage ? "page" : undefined}
+                    >
+                      {item}
+                    </a>
+                  ),
+                )}
+                <a
+                  class={`page-btn${currentPage >= totalPages ? " disabled" : ""}`}
+                  href={
+                    currentPage < totalPages
+                      ? pageUrl(currentPage + 1)
+                      : "#"
+                  }
+                >
+                  <span class="icon icon-sm">chevron_right</span>
+                </a>
               </div>
             </div>
           )}
