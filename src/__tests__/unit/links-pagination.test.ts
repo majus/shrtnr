@@ -36,4 +36,20 @@ describe("links pagination window", () => {
       188,
     ]);
   });
+
+  it("falls through to the near-end branch when totalPages is 8, where the middle branch is unreachable", () => {
+    expect(paginationItems(5, 8)).toEqual([1, "ellipsis", 4, 5, 6, 7, 8]);
+  });
+
+  it("clamps a non-positive totalPages to a single page", () => {
+    expect(paginationItems(1, 0)).toEqual([1]);
+  });
+
+  it("pins a currentPage below the valid range up to page 1", () => {
+    expect(paginationItems(-5, 10)).toEqual([1, 2, 3, 4, 5, "ellipsis", 10]);
+  });
+
+  it("pins a currentPage above the valid range down to the last page", () => {
+    expect(paginationItems(50, 10)).toEqual([1, "ellipsis", 6, 7, 8, 9, 10]);
+  });
 });

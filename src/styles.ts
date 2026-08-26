@@ -842,8 +842,8 @@ select.form-input { appearance: none; -webkit-appearance: none; padding-right: 2
   .settings-layout { flex-direction: column !important; }
   .settings-layout > div:last-child { max-width: 100% !important; }
   .pagination { gap: 0.5rem; justify-content: center; }
-  .pagination-pages { order: 3; width: 100%; justify-content: center; overflow-x: auto; }
-  .page-btn { padding-inline: 0.45rem; }
+  .pagination-pages { width: 100%; justify-content: safe center; overflow-x: auto; }
+  .page-btn { padding-inline: 0.45rem; flex-shrink: 0; }
   .bundle-grid { grid-template-columns: 1fr; }
   .detail-analytics { grid-template-columns: 1fr; }
   .bundle-link-head { gap: 0.5rem; }

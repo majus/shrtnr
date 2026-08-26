@@ -25,6 +25,9 @@ export function paginationItems(
   currentPage: number,
   totalPages: number,
 ): PaginationItem[] {
+  totalPages = Math.max(1, totalPages);
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
+
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
   }
@@ -304,6 +307,23 @@ export const LinksPage: FC<Props> = ({
                   total: sorted.length,
                 })}
               </div>
+              <div class="per-page">
+                <span class="per-page-label">{t("links.show")}</span>
+                <div class="form-select per-page-select">
+                  <select
+                    class="form-input form-input-sm"
+                    onchange="location.href=this.value"
+                    aria-label={t("links.perPageAria")}
+                  >
+                    {[25, 50, 100].map((n) => (
+                      <option value={perPageUrl(n)} selected={perPage === n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <span class="per-page-label">{t("links.perPage")}</span>
+              </div>
               <div class="pagination-pages">
                 <a
                   class={`page-btn${currentPage <= 1 ? " disabled" : ""}`}
@@ -334,23 +354,6 @@ export const LinksPage: FC<Props> = ({
                 >
                   <span class="icon icon-sm">chevron_right</span>
                 </a>
-              </div>
-              <div class="per-page">
-                <span class="per-page-label">{t("links.show")}</span>
-                <div class="form-select per-page-select">
-                  <select
-                    class="form-input form-input-sm"
-                    onchange="location.href=this.value"
-                    aria-label={t("links.perPageAria")}
-                  >
-                    {[25, 50, 100].map((n) => (
-                      <option value={perPageUrl(n)} selected={perPage === n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <span class="per-page-label">{t("links.perPage")}</span>
               </div>
             </div>
           )}
